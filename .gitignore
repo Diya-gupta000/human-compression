@@ -1,0 +1,25 @@
+.DS_Store
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.venv/
+venv/
+
+# Raw and derived research data are local and reproducible. Keep placeholders.
+data/raw/*
+!data/raw/*/
+data/raw/*/*
+!data/raw/*/.gitkeep
+data/processed/*
+!data/processed/.gitkeep
+
+# Generated analysis artifacts (Week 4+).
+results/*
+!results/.gitkeep
+figures/*
+!figures/.gitkeep
+notebooks/.ipynb_checkpoints/
