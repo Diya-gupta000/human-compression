@@ -1,0 +1,32 @@
+name: Notify personal website
+on:
+  push:
+    branches: [main]
+    paths: ['docs/public_updates.json']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: public-research-notification
+  cancel-in-progress: false
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Trigger website journal refresh
+        env:
+          WEBSITE_DISPATCH_TOKEN: ${{ secrets.WEBSITE_DISPATCH_TOKEN }}
+        run: |
+          node --input-type=module <<'JS'
+          const token = process.env.WEBSITE_DISPATCH_TOKEN;
+          if (!token) throw new Error('Add WEBSITE_DISPATCH_TOKEN to this repository Actions secrets.');
+          const response = await fetch('https://api.github.com/repos/Diya-gupta000/personal-website/dispatches', {
+            method: 'POST',
+            headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json', 'Content-Type': 'application/json', 'X-GitHub-Api-Version': '2022-11-28' },
+            body: JSON.stringify({ event_type: 'research-journal-updated' }),
+            signal: AbortSignal.timeout(30000),
+          });
+          if (!response.ok) throw new Error(`Website notification failed (HTTP ${response.status}).`);
+          console.log('Website refresh requested. Check the website Actions run for deployment status.');
+          JS
